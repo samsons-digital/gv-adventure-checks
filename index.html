@@ -274,23 +274,12 @@
   .midnight-note strong { color: #64748b; }
 
   /* ── MAINTENANCE TAB ── */
-  .maint-lock { background:#fff;border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,0.08);padding:40px 24px;text-align:center;margin-bottom:16px; }
-  .maint-lock-icon { font-size:40px;margin-bottom:14px; }
-  .maint-lock h2 { font-size:16px;font-weight:700;color:#1a2e45;margin-bottom:6px; }
-  .maint-lock p  { font-size:13px;color:#64748b;margin-bottom:20px; }
-  .pin-row { display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap; }
-  .pin-input { width:130px;padding:11px 14px;font-size:18px;letter-spacing:6px;text-align:center;border:1.5px solid #e2e8f0;border-radius:10px;font-family:'Inter',monospace;background:#f8fafc;color:#1a2e45;transition:border-color 0.2s; }
-  .pin-input:focus { outline:none;border-color:#2a9d5c;background:#fff; }
-  .pin-btn { padding:11px 22px;background:#1a2e45;color:#fff;border:none;border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:background 0.2s; }
-  .pin-btn:hover { background:#2a9d5c; }
-  .pin-error { font-size:12px;color:#ef4444;margin-top:8px;display:none; }
-  .maint-panel { display:none; }
-  .maint-panel.unlocked { display:block; }
+  .maint-panel { display:block; }
   .maint-header-bar { background:#1a2e45;border-radius:12px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px; }
   .maint-header-bar h2 { font-size:15px;font-weight:700;color:#fff; }
   .maint-header-bar span { font-size:12px;color:#94a3b8; }
-  .lock-btn { background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);color:#94a3b8;padding:5px 14px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif; }
-  .lock-btn:hover { background:rgba(255,255,255,0.18);color:#fff; }
+
+
   .maint-activity-tabs { display:flex;gap:0;margin-bottom:16px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.08); }
   .maint-act-btn { flex:1;background:none;border:none;padding:12px 8px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:#64748b;cursor:pointer;border-bottom:3px solid transparent;transition:all 0.2s;text-align:center; }
   .maint-act-btn.active { color:#1a2e45;border-bottom-color:#2a9d5c;background:#f0fdf4; }
@@ -396,8 +385,8 @@
   <button class="tab-btn active" onclick="switchTab('dash')">📊 Dashboard</button>
   <button class="tab-btn"        onclick="switchTab('fw')">🎡 Ferris Wheel</button>
   <button class="tab-btn"        onclick="switchTab('zl')">🪂 Kids Zipline</button>
-  <button class="tab-btn"        onclick="switchTab('maint')">🔧 Maintenance</button>
-  <button class="tab-btn"        onclick="switchTab('edit')">✏️ Edit Record</button>
+  <button class="tab-btn manager-only" style="display:none" onclick="switchTab('maint')">🔧 Maintenance</button>
+  <button class="tab-btn manager-only" style="display:none" onclick="switchTab('edit')">✏️ Edit Record</button>
 </nav>
 
 <main class="main">
@@ -454,7 +443,7 @@
     <div class="stat-box amber"><div class="stat-box-value" id="stat-anomalies">—</div><div class="stat-box-label">Anomalies Logged</div></div>
     <div class="stat-box blue"><div class="stat-box-value" id="stat-days-both">—</div><div class="stat-box-label">Days Both Checked</div></div>
     <div class="stat-box blue"><div class="stat-box-value" id="stat-days-op">—</div><div class="stat-box-label">Operational Days</div></div>
-    <div class="stat-box red"><div class="stat-box-value" id="stat-days-missed">—</div><div class="stat-box-label">Days Missed</div></div>
+    <div class="stat-box red"><div class="stat-box-value" id="stat-days-missed">—</div><div class="stat-box-label">Days One Missing</div></div>
   </div>
 
   <!-- 7-day compliance bar -->
@@ -658,275 +647,9 @@
 <!-- ═══════════════════════════════
      DASHBOARD TAB
 ═══════════════════════════════ -->
-<div id="tab-dash" class="tab-panel active">
-
-  <!-- Today banner -->
-  <div class="today-banner">
-    <div class="today-banner-left">
-      <strong id="dash-today-label">Today</strong>
-      Tiles reset automatically at midnight
-    </div>
-    <div class="today-banner-right">
-      Last refreshed: <span id="dash-refreshed">—</span><br>
-      <button onclick="loadDashboard()" style="margin-top:4px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);color:#94a3b8;padding:4px 12px;border-radius:6px;font-size:11px;cursor:pointer;font-family:Inter,sans-serif;">↺ Refresh</button>
-    </div>
-  </div>
-
-  <!-- Today's activity tiles -->
-  <div class="today-tiles">
-    <div class="activity-tile status-pending" id="tile-fw">
-      <div class="tile-header">
-        <div class="tile-icon-name">
-          <span class="tile-icon">🎡</span>
-          <span class="tile-name">Ferris Wheel</span>
-        </div>
-        <span class="tile-status-badge badge-pending" id="tile-fw-badge">LOADING</span>
-      </div>
-      <div class="tile-body" id="tile-fw-body">
-        <div class="tile-pending-msg"><strong>—</strong>Loading…</div>
-      </div>
-    </div>
-    <div class="activity-tile status-pending" id="tile-zl">
-      <div class="tile-header">
-        <div class="tile-icon-name">
-          <span class="tile-icon">🪂</span>
-          <span class="tile-name">Kids Zipline</span>
-        </div>
-        <span class="tile-status-badge badge-pending" id="tile-zl-badge">LOADING</span>
-      </div>
-      <div class="tile-body" id="tile-zl-body">
-        <div class="tile-pending-msg"><strong>—</strong>Loading…</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Summary stats -->
-  <div class="stats-row" id="dash-stats-row">
-    <div class="stat-box green"><div class="stat-box-value" id="stat-fw-total">—</div><div class="stat-box-label">FW Checks Total</div></div>
-    <div class="stat-box green"><div class="stat-box-value" id="stat-zl-total">—</div><div class="stat-box-label">ZL Checks Total</div></div>
-    <div class="stat-box amber"><div class="stat-box-value" id="stat-anomalies">—</div><div class="stat-box-label">Anomalies Logged</div></div>
-    <div class="stat-box blue"><div class="stat-box-value" id="stat-days-both">—</div><div class="stat-box-label">Days Both Checked</div></div>
-    <div class="stat-box blue"><div class="stat-box-value" id="stat-days-op">—</div><div class="stat-box-label">Operational Days</div></div>
-    <div class="stat-box red"><div class="stat-box-value" id="stat-days-missed">—</div><div class="stat-box-label">Days Missed</div></div>
-  </div>
-
-  <!-- 7-day compliance bar -->
-  <div class="week-card">
-    <div class="week-card-header">
-      <h3>Last 7 Days — Check Compliance</h3>
-    </div>
-    <div class="week-card-body">
-      <div class="week-days" id="week-days-row"></div>
-      <div class="week-legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#dcfce7;border:1px solid #86efac"></div> Both checked</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#fef3c7;border:1px solid #fde68a"></div> Partial</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#f1f5f9;border:1px solid #e2e8f0"></div> Not checked</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Activity breakdown -->
-  <div class="card">
-    <div class="section-header"><span class="section-tag">Summary</span><h2>Activity Compliance Breakdown</h2></div>
-    <div class="card-body">
-      <table class="breakdown-table">
-        <thead><tr>
-          <th>Activity</th>
-          <th>Checks Done</th>
-          <th>Compliance</th>
-          <th>Last Anomaly</th>
-        </tr></thead>
-        <tbody id="breakdown-body">
-          <tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:20px">Loading…</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- Recent submissions -->
-  <div class="log-card">
-    <div class="log-card-header">
-      <h3>Recent Submissions</h3>
-      <button class="refresh-btn" onclick="loadDashboard()">↺ Refresh</button>
-    </div>
-    <div id="dash-recent-body"><div class="empty-state">Loading…</div></div>
-  </div>
-
-  <div class="midnight-note">Tiles and today's status reset daily at <strong>midnight</strong>. Summary stats reflect all-time records.</div>
-
-</div>
-
-<!-- ═══════════════════════════════
-     FERRIS WHEEL TAB
-═══════════════════════════════ -->
-<div id="tab-fw" class="tab-panel">
-  <div class="info-box"><span>ℹ️</span> Complete all checks before the Ferris Wheel opens to guests. Select YES for pass, NO for any failure. Any NO must be explained in the Anomalies section.</div>
-  <form id="fw-form">
-
-    <div class="card">
-      <div class="section-header"><span class="section-tag">Session</span><h2>Daily Session Details</h2></div>
-      <div class="card-body">
-        <div class="grid-3">
-          <div class="field"><label>Check Date</label><input type="date" id="fw-date" required></div>
-          <div class="field"><label>Operation Start</label><input type="time" id="fw-opStart"></div>
-          <div class="field"><label>Open to Guests</label><input type="time" id="fw-guestStart"></div>
-        </div>
-        <div class="grid-3" style="margin-top:12px">
-          <div class="field"><label>Operation End</label><input type="time" id="fw-opEnd"></div>
-          <div class="field"><label>Avg Speed (m/s)</label><input type="number" step="0.1" id="fw-avgSpeed" placeholder="e.g. 0.8"></div>
-          <div class="field"><label>System Voltage (V)</label><input type="number" id="fw-voltage" placeholder="e.g. 380"></div>
-        </div>
-        <div class="field" style="margin-top:12px"><label>Operator Name</label><input type="text" id="fw-operatorName" placeholder="Full name"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="section-header"><span class="section-tag">FW1.0–FW1.4</span><h2>Weather Conditions</h2></div>
-      <div class="card-body">
-        <div class="grid-2">
-          <div class="field"><label>Weather Code (FW1.0)</label>
-            <select id="fw-weather"><option value="">— Select —</option><option>1 – Cloudless</option><option>2 – Partly Cloudy</option><option>3 – Cloudy</option><option>4 – Fog</option><option>5 – Snow</option><option>6 – Rain</option><option>7 – Wind</option></select>
-          </div>
-          <div class="field"><label>Temperature °C (FW1.1)</label><input type="number" step="0.1" id="fw-temp" placeholder="e.g. 18"></div>
-          <div class="field"><label>Wind Speed m/s (FW1.2)</label><input type="number" step="0.1" id="fw-windSpeed" placeholder="e.g. 3.5"></div>
-          <div class="field"><label>Wind Direction (FW1.3)</label>
-            <select id="fw-windDir"><option value="">— Select —</option><option>A – Axis</option><option>T – Transversal</option><option>D – Diagonal</option><option>V – Variable</option></select>
-          </div>
-        </div>
-        <div class="field" style="margin-top:12px"><label>Daily Rain mm/hr (FW1.4)</label><input type="number" step="0.1" id="fw-rain" placeholder="0 if none"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="section-header"><span class="section-tag">FW5–FW18</span><h2>Daily Checks &amp; Testing</h2></div>
-      <div class="card-body" id="fw-checks-body"></div>
-    </div>
-
-    <div class="card">
-      <div class="section-header"><span class="section-tag">OI</span><h2>Operation Interruptions</h2></div>
-      <div class="card-body" id="fw-oi-body"></div>
-    </div>
-
-    <div class="card">
-      <div class="section-header"><span class="section-tag">Sign-Off</span><h2>Signatures</h2></div>
-      <div class="card-body" id="fw-signoffs"></div>
-    </div>
-
-    <div class="card">
-      <div class="section-header"><span class="section-tag">Notes</span><h2>Anomalies / Comments</h2></div>
-      <div class="card-body">
-        <div class="field"><textarea id="fw-comments" placeholder="None — or describe any issues, failed checks, or maintenance carried out."></textarea></div>
-      </div>
-    </div>
-
-    <button type="submit" class="submit-btn" id="fw-btn">
-      <span class="spinner" id="fw-spinner"></span>🎡 Submit Ferris Wheel Daily Check
-    </button>
-    <div class="status-msg" id="fw-status"></div>
-  </form>
-</div>
-
-<!-- ═══════════════════════════════
-     KIDS ZIPLINE TAB
-═══════════════════════════════ -->
-<div id="tab-zl" class="tab-panel">
-  <div class="info-box"><span>ℹ️</span> Complete all checks before the Kids Zipline opens to guests. Enter equipment counts and select YES for pass, NO for any failure.</div>
-  <form id="zl-form">
-
-    <div class="card">
-      <div class="section-header"><span class="section-tag">Session</span><h2>Daily Session Details</h2></div>
-      <div class="card-body">
-        <div class="grid-3">
-          <div class="field"><label>Check Date</label><input type="date" id="zl-date" required></div>
-          <div class="field"><label>Operations Start</label><input type="time" id="zl-opStart"></div>
-          <div class="field"><label>Operations End</label><input type="time" id="zl-opEnd"></div>
-        </div>
-        <div class="grid-2" style="margin-top:12px">
-          <div class="field"><label>Supervisor Name</label><input type="text" id="zl-operatorName" placeholder="Full name"></div>
-          <div class="field"><label>Total Customers (ZL6)</label><input type="number" min="0" id="zl-customers" placeholder="0"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="section-header"><span class="section-tag">ZL1–ZL4</span><h2>Weather Conditions — Top Station</h2></div>
-      <div class="card-body">
-        <div class="grid-2">
-          <div class="field"><label>Weather Code (ZL1)</label>
-            <select id="zl-weather"><option value="">— Select —</option><option>1 – Cloudless</option><option>2 – Partly Cloudy</option><option>3 – Cloudy</option><option>4 – Fog</option><option>5 – Snow</option><option>6 – Rain</option><option>7 – Wind</option></select>
-          </div>
-          <div class="field"><label>Temperature °C (ZL2)</label><input type="number" step="0.1" id="zl-temp" placeholder="e.g. 15"></div>
-          <div class="field"><label>Wind Speed m/s (ZL3)</label><input type="number" step="0.1" id="zl-windSpeed" placeholder="e.g. 2.0"></div>
-          <div class="field"><label>Wind Direction (ZL4)</label>
-            <select id="zl-windDir"><option value="">— Select —</option><option>A – Axis</option><option>T – Transversal</option><option>D – Diagonal</option><option>V – Variable</option></select>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="section-header"><span class="section-tag">ZL7–ZL10</span><h2>Equipment Counts</h2></div>
-      <div class="card-body" id="zl-eqp-body"></div>
-    </div>
-
-    <div class="card">
-      <div class="section-header"><span class="section-tag">ZL11–ZL23</span><h2>Daily Safety Checks</h2></div>
-      <div class="card-body" id="zl-checks-body"></div>
-    </div>
-
-    <div class="card">
-      <div class="section-header"><span class="section-tag">ZL24–ZL25</span><h2>Rescue Training Records</h2></div>
-      <div class="card-body">
-        <div class="grid-2">
-          <div class="field"><label>Last Rescue Training</label><input type="date" id="zl-lastRescue"></div>
-          <div class="field"><label>Next Rescue Training</label><input type="date" id="zl-nextRescue"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="section-header"><span class="section-tag">OI</span><h2>Operation Interruptions</h2></div>
-      <div class="card-body" id="zl-oi-body"></div>
-    </div>
-
-    <div class="card">
-      <div class="section-header"><span class="section-tag">Sign-Off</span><h2>Signatures</h2></div>
-      <div class="card-body" id="zl-signoffs"></div>
-    </div>
-
-    <div class="card">
-      <div class="section-header"><span class="section-tag">Notes</span><h2>Anomalies / Comments</h2></div>
-      <div class="card-body">
-        <div class="field"><textarea id="zl-comments" placeholder="None — or describe any issues, failed checks, or maintenance carried out."></textarea></div>
-      </div>
-    </div>
-
-    <button type="submit" class="submit-btn" id="zl-btn">
-      <span class="spinner" id="zl-spinner"></span>🪂 Submit Zipline Daily Check
-    </button>
-    <div class="status-msg" id="zl-status"></div>
-  </form>
-</div>
-
-
-<!-- ═══════════════════════════════
-     MAINTENANCE TAB
-═══════════════════════════════ -->
 <div id="tab-maint" class="tab-panel">
 
-  <!-- LOCK SCREEN -->
-  <div class="maint-lock" id="maint-lock-screen">
-    <div class="maint-lock-icon">🔒</div>
-    <h2>SNR Tech Manager Access</h2>
-    <p>Enter your PIN to access the Maintenance Schedule.</p>
-    <div class="pin-row">
-      <input type="password" class="pin-input" id="maint-pin" maxlength="4" placeholder="••••" inputmode="numeric">
-      <button class="pin-btn" onclick="checkPin()">Unlock</button>
-    </div>
-    <div class="pin-error" id="pin-error">Incorrect PIN. Please try again.</div>
-  </div>
-
-  <!-- MAINTENANCE PANEL (shown after PIN) -->
+  <!-- MAINTENANCE PANEL -->
   <div class="maint-panel" id="maint-panel">
 
     <div class="maint-header-bar">
@@ -934,7 +657,6 @@
         <h2>🔧 Maintenance Schedule Manager</h2>
         <span>Green Valley Adventure Park — Ferris Wheel &amp; Kids Zipline</span>
       </div>
-      <button class="lock-btn" onclick="lockMaint()">🔒 Lock</button>
     </div>
 
     <!-- Activity sub-tabs -->
@@ -1024,18 +746,6 @@
 ═══════════════════════════════ -->
 <div id="tab-edit" class="tab-panel">
 
-  <!-- LOCK SCREEN -->
-  <div class="maint-lock" id="edit-lock-screen">
-    <div class="maint-lock-icon">✏️</div>
-    <h2>Edit Record Access</h2>
-    <p>This area allows correction of submission errors. All edits are permanently logged with the editor name, reason, and original values.</p>
-    <div class="pin-row">
-      <input type="password" class="pin-input" id="edit-pin" maxlength="4" placeholder="••••" inputmode="numeric">
-      <button class="pin-btn" onclick="checkEditPin()">Unlock</button>
-    </div>
-    <div class="pin-error" id="edit-pin-error">Incorrect PIN. Please try again.</div>
-  </div>
-
   <!-- EDIT PANEL -->
   <div class="maint-panel" id="edit-panel">
 
@@ -1044,7 +754,6 @@
         <h2>✏️ Edit Submission Record</h2>
         <span>All edits are logged to the audit trail — this cannot be disabled</span>
       </div>
-      <button class="lock-btn" onclick="lockEdit()">🔒 Lock</button>
     </div>
 
     <!-- RECORD LIST -->
@@ -1123,7 +832,9 @@
 
 </main>
 
+<script src="/mjsr-staff-login/signin.js"></script>
 <script>
+let me = { name:'', level:'staff' };
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzoygc-fuNqIoO1F3AYSrNKici6H57yn_JeLK5sZKIn3Kkqoe_7M-Ja6SCm3fV3ODJaOg/exec';
 
 // ═══════════════════════════════════════════════════
@@ -1267,24 +978,31 @@ function collectZL() {
   return { action:'submitZipline', type:'KIDS_ZIPLINE', date:getVal('zl-date'), operatorName:getVal('zl-operatorName'), opStart:getVal('zl-opStart'), opEnd:getVal('zl-opEnd'), customers:getVal('zl-customers'), weather:getVal('zl-weather'), temp:getVal('zl-temp'), windSpeed:getVal('zl-windSpeed'), windDir:getVal('zl-windDir'), lastRescue:getVal('zl-lastRescue'), nextRescue:getVal('zl-nextRescue'), equipment, checks, interruptions, sigSupervisor:getYN('zl-sigSupervisor'), sigTM:getYN('zl-sigTM'), comments:getVal('zl-comments'), submittedAt:new Date().toISOString() };
 }
 
+// Today's date (Pakistan time, also just after midnight) and your own name are filled in
+function setToday()  { ['fw-date','zl-date'].forEach(id => { document.getElementById(id).value = todayKey(); }); }
+function fillNames() { ['fw-operatorName','zl-operatorName'].forEach(id => { const el = document.getElementById(id); if (!el.value) el.value = me.name; }); }
+
 // ═══════════════════════════════════════════════════
 // SUBMIT
 // ═══════════════════════════════════════════════════
 async function submitForm(data, btnId, spinnerId, statusId) {
+  if (document.getElementById(btnId).disabled) return;   // already sending
   const btn = document.getElementById(btnId), spinner = document.getElementById(spinnerId), statusEl = document.getElementById(statusId);
   btn.disabled = true; btn.classList.add('loading'); spinner.style.display = 'inline-block'; statusEl.className = 'status-msg';
   try {
-    const res  = await fetch(SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(data) });
-    const json = await res.json();
+    let json;
+    try { json = await Staff.post(SCRIPT_URL, data); } catch (e) { throw new Error('No connection. Not saved. Please try again.'); }
     if (json.status === 'success' || json.success) {
       statusEl.className = 'status-msg success show';
       statusEl.innerHTML = '✅ Daily check submitted successfully. Record saved to Google Sheets.';
+      document.getElementById(btnId).form.reset();   // empty again, so the same check can not be sent twice
+      setToday(); fillNames();
       // Refresh dashboard tiles after successful submission
       setTimeout(() => loadDashboard(), 1500);
     } else { throw new Error(json.message || json.error || 'Unknown error'); }
   } catch (err) {
     statusEl.className = 'status-msg error show';
-    statusEl.innerHTML = `❌ Network error. Check connection and try again. (${err.message})`;
+    statusEl.textContent = '❌ ' + err.message;
   } finally {
     btn.disabled = false; btn.classList.remove('loading'); spinner.style.display = 'none';
   }
@@ -1340,7 +1058,7 @@ function renderTile(tileId, badgeId, bodyId, todayRecord) {
   }
 
   const statusColor = (hasAnomaly || !isOk) ? 'warn' : 'ok';
-  const statusText  = todayRecord.overallStatus || (hasAnomaly ? 'Anomaly Reported' : 'Clear');
+  const statusText  = hasAnomaly && isOk ? 'ALL CLEAR, with a comment' : todayRecord.overallStatus || (hasAnomaly ? 'Anomaly Reported' : 'Clear');
 
   body.innerHTML = `
     <div class="tile-row"><span class="tile-row-label">Checked at</span><span class="tile-row-value">${fmtTime(todayRecord.submittedAt)}</span></div>
@@ -1364,9 +1082,8 @@ async function loadDashboard() {
 
   try {
     // Single reliable call — getLog is already deployed and working
-    const res  = await fetch(SCRIPT_URL + '?action=getLog');
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const json = await res.json();
+    const json = await Staff.post(SCRIPT_URL, { action:'getLog' });
+    if (json.status !== 'success') throw new Error(json.message);
 
     const rows  = json.data || [];
     const today = todayKey();
@@ -1379,9 +1096,9 @@ async function loadDashboard() {
     const zlToday = allZL.filter(r => r.submittedAt && dateKey(r.submittedAt) === today);
 
     renderTile('tile-fw', 'tile-fw-badge', 'tile-fw-body',
-      fwToday.length ? fwToday[fwToday.length - 1] : null);
+      fwToday.length ? fwToday[0] : null);
     renderTile('tile-zl', 'tile-zl-badge', 'tile-zl-body',
-      zlToday.length ? zlToday[zlToday.length - 1] : null);
+      zlToday.length ? zlToday[0] : null);
 
     // ── SUMMARY STATS ──────────────────────────────────────────────
     const fwDays = new Set(allFW.map(r => r.submittedAt ? dateKey(r.submittedAt) : r.date).filter(Boolean));
@@ -1430,8 +1147,8 @@ async function loadDashboard() {
     const fwRate = opDays > 0 ? Math.round((fwDays.size / opDays) * 100) : 0;
     const zlRate = opDays > 0 ? Math.round((zlDays.size / opDays) * 100) : 0;
 
-    const lastFWAnomaly = [...allFW].reverse().find(r => r.anomalies && r.anomalies.trim());
-    const lastZLAnomaly = [...allZL].reverse().find(r => r.anomalies && r.anomalies.trim());
+    const lastFWAnomaly = allFW.find(r => r.anomalies && r.anomalies.trim());
+    const lastZLAnomaly = allZL.find(r => r.anomalies && r.anomalies.trim());
 
     const fwBar = fwRate >= 90 ? '' : fwRate >= 70 ? 'amber' : 'red';
     const zlBar = zlRate >= 90 ? '' : zlRate >= 70 ? 'amber' : 'red';
@@ -1445,7 +1162,7 @@ async function loadDashboard() {
           '<span style="font-size:12px;font-weight:700;color:#1a2e45;min-width:32px">' + fwRate + '%</span>' +
         '</div></td>' +
         '<td style="font-size:12px;color:#64748b">' +
-          (lastFWAnomaly ? (lastFWAnomaly.date || '—') + ': ' + lastFWAnomaly.anomalies.substring(0,40) + '…' : 'None recorded') +
+          (lastFWAnomaly ? (lastFWAnomaly.date || '—') + ': ' + lastFWAnomaly.anomalies.substring(0,40) : 'None recorded') +
         '</td>' +
       '</tr>' +
       '<tr>' +
@@ -1456,7 +1173,7 @@ async function loadDashboard() {
           '<span style="font-size:12px;font-weight:700;color:#1a2e45;min-width:32px">' + zlRate + '%</span>' +
         '</div></td>' +
         '<td style="font-size:12px;color:#64748b">' +
-          (lastZLAnomaly ? (lastZLAnomaly.date || '—') + ': ' + lastZLAnomaly.anomalies.substring(0,40) + '…' : 'None recorded') +
+          (lastZLAnomaly ? (lastZLAnomaly.date || '—') + ': ' + lastZLAnomaly.anomalies.substring(0,40) : 'None recorded') +
         '</td>' +
       '</tr>';
 
@@ -1471,14 +1188,12 @@ async function loadDashboard() {
         '<div class="empty-state">No submissions yet. Submit a daily check to see records here.</div>';
     } else {
       const tableRows = combined.map(r => {
-        const hasAnomaly = r.anomalies && r.anomalies.trim().length > 0;
+        const isOk = (r.overallStatus || '').includes('ALL CLEAR'), hasAnomaly = !isOk || (r.anomalies && r.anomalies.trim().length > 0);
         const pill = hasAnomaly
           ? '<span class="pill pill-action">⚠ Anomaly</span>'
           : '<span class="pill pill-ok">✓ Clear</span>';
         const icon   = r.type === 'FERRIS_WHEEL' ? '🎡 Ferris Wheel' : '🪂 Kids Zipline';
-        const signer = r.type === 'FERRIS_WHEEL'
-          ? (r.sigSTM || r.sigOperator || '—')
-          : (r.sigTM  || r.sigSupervisor || '—');
+        const signer = r.operator || '—';
         const isRed  = r.submittedAt && dateKey(r.submittedAt) === today;
         return '<tr style="' + (isRed ? 'background:#f0fdf4;' : '') + '">' +
           '<td style="font-size:11px;color:#64748b;font-family:monospace">' + (r.date || '—') + '</td>' +
@@ -1491,7 +1206,7 @@ async function loadDashboard() {
 
       document.getElementById('dash-recent-body').innerHTML =
         '<table class="log-table"><thead><tr>' +
-        '<th>Date</th><th>Activity</th><th>Status</th><th>Signed By</th><th>Time</th>' +
+        '<th>Date</th><th>Activity</th><th>Status</th><th>Operator</th><th>Time</th>' +
         '</tr></thead><tbody>' + tableRows + '</tbody></table>';
     }
 
@@ -1522,6 +1237,7 @@ function scheduleMidnightReset() {
   midnight.setHours(24, 0, 0, 0);
   const msUntil    = midnight - now;
   setTimeout(() => {
+    setToday();
     loadDashboard();          // tiles reset naturally since today = new date
     scheduleMidnightReset();  // re-schedule for next midnight
   }, msUntil);
@@ -1532,9 +1248,6 @@ function scheduleMidnightReset() {
 // ═══════════════════════════════════════════════════
 // MAINTENANCE SCHEDULE DATA
 // ═══════════════════════════════════════════════════
-const MAINT_PIN = '1234';
-let maintUnlocked = false;
-
 const MAINT_TASKS = {
   fw: {
     daily: [
@@ -1628,30 +1341,6 @@ const MAINT_TASKS = {
 };
 
 // ── MAINTENANCE PIN / LOCK ──────────────────────────────────────────
-function checkPin() {
-  const val = document.getElementById('maint-pin').value;
-  if (val === MAINT_PIN) {
-    maintUnlocked = true;
-    document.getElementById('maint-lock-screen').style.display = 'none';
-    document.getElementById('maint-panel').classList.add('unlocked');
-    document.getElementById('pin-error') && (document.getElementById('pin-error').style.display = 'none');
-    buildAllMaintTasks();
-    loadMaintDates();
-  } else {
-    const errEl = document.getElementById('pin-error');
-    if (errEl) errEl.style.display = 'block';
-    document.getElementById('maint-pin').value = '';
-    document.getElementById('maint-pin').focus();
-  }
-}
-
-function lockMaint() {
-  maintUnlocked = false;
-  document.getElementById('maint-lock-screen').style.display = '';
-  document.getElementById('maint-panel').classList.remove('unlocked');
-  document.getElementById('maint-pin').value = '';
-}
-
 // ── MAINTENANCE ACTIVITY SUB-TABS ──────────────────────────────────
 function switchMaintAct(act) {
   document.querySelectorAll('.maint-act-btn').forEach((btn, i) => {
@@ -1734,7 +1423,7 @@ function saveMaint(act, freq) {
   localStorage.setItem(MAINT_STORAGE_KEY, JSON.stringify(stored));
   const statusEl = document.getElementById(act + '-save-' + freq + '-status');
   if (statusEl) {
-    statusEl.textContent = 'Saved successfully';
+    statusEl.textContent = 'Saved on this device only';
     statusEl.className   = 'maint-save-status saved';
     setTimeout(() => { statusEl.textContent = ''; statusEl.className = 'maint-save-status'; }, 3000);
   }
@@ -1765,50 +1454,23 @@ function switchTab(id) {
   });
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.getElementById('tab-' + id).classList.add('active');
-  if (id === 'maint' && !maintUnlocked) { document.getElementById('maint-pin').focus(); }
-  if (id === 'edit') { if (!editUnlocked) { setTimeout(()=>document.getElementById('edit-pin').focus(),100); } else { loadEditRecords(); } }
+  if (id === 'maint') { buildAllMaintTasks(); loadMaintDates(); }
+  if (id === 'edit') { loadEditRecords(); loadAuditLog(); }
 }
 
 // ═══════════════════════════════════════════════════
 // EDIT RECORD SYSTEM
 // ═══════════════════════════════════════════════════
 
-const EDIT_PIN = '1234';
-let editUnlocked   = false;
 let editRecords    = [];
 let selectedRecord = null;
-
-function checkEditPin() {
-  const val = document.getElementById('edit-pin').value;
-  if (val === EDIT_PIN) {
-    editUnlocked = true;
-    document.getElementById('edit-lock-screen').style.display = 'none';
-    document.getElementById('edit-panel').classList.add('unlocked');
-    document.getElementById('edit-pin-error').style.display = 'none';
-    loadEditRecords();
-    loadAuditLog();
-  } else {
-    document.getElementById('edit-pin-error').style.display = 'block';
-    document.getElementById('edit-pin').value = '';
-    document.getElementById('edit-pin').focus();
-  }
-}
-
-function lockEdit() {
-  editUnlocked   = false;
-  selectedRecord = null;
-  document.getElementById('edit-lock-screen').style.display = '';
-  document.getElementById('edit-panel').classList.remove('unlocked');
-  document.getElementById('edit-pin').value = '';
-  document.getElementById('edit-form-wrap').classList.remove('show');
-}
 
 async function loadEditRecords() {
   const listEl = document.getElementById('edit-record-list');
   listEl.innerHTML = '<div class="empty-state">Loading\u2026</div>';
   try {
-    const res  = await fetch(SCRIPT_URL + '?action=getLog');
-    const json = await res.json();
+    const json = await Staff.post(SCRIPT_URL, { action:'getLog' });
+    if (json.status !== 'success') throw new Error(json.message);
     editRecords = (json.data || []).slice(0, 10);
     if (!editRecords.length) {
       listEl.innerHTML = '<div class="empty-state">No submissions found.</div>';
@@ -1818,7 +1480,7 @@ async function loadEditRecords() {
       const icon  = r.type === 'FERRIS_WHEEL' ? '\uD83C\uDFA1' : '\uD83E\uDE82';
       const name  = r.type === 'FERRIS_WHEEL' ? 'Ferris Wheel' : 'Kids Zipline';
       const time  = r.submittedAt ? new Date(r.submittedAt).toLocaleString('en-GB') : '\u2014';
-      const hasA  = r.anomalies && r.anomalies.trim();
+      const hasA  = !(r.overallStatus || '').includes('ALL CLEAR') || r.anomalies;
       const badge = hasA
         ? '<span class="edit-rec-badge" style="background:#fef3c7;color:#92400e">Anomaly</span>'
         : '<span class="edit-rec-badge" style="background:#dcfce7;color:#166534">Clear</span>';
@@ -1861,7 +1523,7 @@ function selectRecord(idx) {
         <option value="NO"  ${(cd[code]||'NO')==='NO' ?'selected':''}>NO</option>
       </select>
     </div>`).join('');
-  document.getElementById('edit-editor-name').value = '';
+  document.getElementById('edit-editor-name').value = me.name;
   document.getElementById('edit-reason').value      = '';
   document.getElementById('edit-status').className  = 'status-msg';
   document.getElementById('edit-form-wrap').classList.add('show');
@@ -1906,11 +1568,11 @@ async function saveEdit() {
     newOpEnd    : document.getElementById('edit-op-end').value,
     newComments : document.getElementById('edit-comments').value,
     newChecks,
-    originalValues: { date: r.date, operator: r.operator, anomalies: r.anomalies, checks: r.checks || {} },
+
   };
   try {
-    const res  = await fetch(SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(payload) });
-    const json = await res.json();
+    let json;
+    try { json = await Staff.post(SCRIPT_URL, payload); } catch (e) { throw new Error('No connection. Please try again.'); }
     if (json.status === 'success' || json.success) {
       statusEl.className = 'status-msg success show';
       statusEl.innerHTML = '\u2705 Record updated and logged to audit trail.';
@@ -1929,8 +1591,8 @@ async function saveEdit() {
 async function loadAuditLog() {
   const auditEl = document.getElementById('edit-audit-body');
   try {
-    const res  = await fetch(SCRIPT_URL + '?action=getAuditLog');
-    const json = await res.json();
+    const json = await Staff.post(SCRIPT_URL, { action:'getAuditLog' });
+    if (json.status !== 'success') throw new Error(json.message);
     const rows = json.data || [];
     if (!rows.length) { auditEl.innerHTML = '<div class="empty-state">No edits recorded yet.</div>'; return; }
     auditEl.innerHTML = `<div style="overflow-x:auto"><table class="audit-table">
@@ -1943,7 +1605,7 @@ async function loadAuditLog() {
       </tr>`).join('')}</tbody>
     </table></div>`;
   } catch (err) {
-    auditEl.innerHTML = '<div class="empty-state">Audit log will appear here after first edit.</div>';
+    auditEl.innerHTML = '<div class="empty-state">Could not load the edits. Please try again.</div>';
   }
 }
 
@@ -1960,9 +1622,7 @@ function tick() {
 // ═══════════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════════
-(function init() {
-  const today = new Date().toISOString().split('T')[0];
-  ['fw-date','zl-date'].forEach(id => { const el = document.getElementById(id); if (el) el.value = today; });
+(async function init() {
 
   buildCheckRows('fw-checks-body', FW_CHECKS);
   buildOI('fw-oi-body', 'fw', 3);
@@ -1974,7 +1634,12 @@ function tick() {
 
   tick();
   setInterval(tick, 1000);
+  setToday();
 
+  me = await Staff.ready('gv-adventure-checks');
+  fillNames();
+  document.getElementById('edit-editor-name').readOnly = true;   // the script writes the signed-in name
+  if (me.level === 'manager') document.querySelectorAll('.manager-only').forEach(b => { b.style.display = ''; });
   loadDashboard();
   scheduleMidnightReset();
 })();
